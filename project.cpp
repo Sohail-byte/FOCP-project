@@ -1,4 +1,5 @@
 #include<iostream>
+#include<string>
 using namespace std;
 
 /*
@@ -11,7 +12,7 @@ highlight components that require repair or replacement;
 float inspectionScore(); 
 void scorePerimeter(float &a); // for inspection report , we need value 0<x<10 
 
-void basicInfo( int & , int & , float & , char &); // price , year bought , mileage
+void basicInfo( int & , int & , float & , char &, string & , string & , int & , char & ,char & , bool & , bool  & ); // price , year bought , mileage , type , manufacturer, model , engine capacity , tarnsmission type , engine type
 
 int checkDemand();
 
@@ -20,18 +21,20 @@ void repairing( bool &needRepairing ,int &brokenParts , int &repairCost);
 
 int main(){
 
-    int year,price;
+    int year,price, EngCapacity;
     float mileage;
-    char type;
-    basicInfo(price,year,mileage,type);
+    char Cartype , engineType, transType;
+    bool discontinued,local;
+    string model , manufacturer; 
+    basicInfo(price,year,mileage,Cartype, manufacturer, model,EngCapacity ,engineType, transType ,discontinued,local);
 
-    /*float score=inspectionScore();
+    float score=inspectionScore();
 
     int brokenParts,repairCost;
     bool repairingBool;
     repairing(repairingBool, brokenParts ,  repairCost);
 
-    short int demand=checkDemand();*/
+    short int demand=checkDemand();
 
 
 
@@ -40,17 +43,45 @@ int main(){
     return 0;
 }
 
-void basicInfo( int & price , int & year , float & mileage, char & type){
+void basicInfo( int & price , int & year , float & mileage, char & Cartype , string &  manufacturer , string & model , int & EngCapacity,
+                char &engineType , char & transType , bool & discontinued, bool & local){
     cout << "\n=======================================================\n"
         << "BASIC DETAILS (TO BE FILLED BY THE OWNER)\n"
         << "=======================================================\n\n";
-    
-    cout << "Enter the price when bought: ";
-    cin >> price;
-    while (price<=0){
-        cout << "Invalid price. Enter again: ";
-        cin >> price;
-    } 
+
+    cout << "Enter Car Manufacturer: ";
+    cin >> manufacturer;
+
+    cout << "Enter Car Model: ";
+    cin >> model;
+
+    cout << "Enter engine type (P=Petrol E=Ev H=Hybrid): ";
+    cin >> engineType;
+    while (engineType!='P' && engineType!='p' && engineType!='E' && engineType!='e' && engineType!='H' && engineType!='h' ){
+        cout << "Invalid type. Enter again: ";
+        cin >> engineType;
+    }
+
+    if (engineType!='E' && engineType!='e'){
+        cout << "Enter engine capacity: ";
+    cin >> EngCapacity;
+    while (EngCapacity<=0){
+        cout << "Invalid capacity. Enter again: ";
+        cin >> EngCapacity;
+    }}
+
+    cout << "Enter tansmission type (A=Automatic M=Manual): ";
+    cin >> transType;
+    while(transType!='A' && transType!='a' && transType!='M' && transType!='m'){
+        cout << "Invalid type. Enter again: ";
+        cin >> transType;
+    }
+
+    cout << "Is the car still in production(1/0): ";
+    cin >> discontinued;
+
+    cout << "Is the car locally produced(1/0): ";
+    cin >> local;
 
     cout << "Enter the manufacturing year: ";
     cin >> year;
@@ -59,6 +90,22 @@ void basicInfo( int & price , int & year , float & mileage, char & type){
         cin >> year;
     }
 
+    cout << "Enter type of car (H=Hatchback S=Sedan U=SUV P=Pickup V=Van C=Coupe F=Sports O=Other): ";
+    cin >> Cartype;
+    while (Cartype!='H' && Cartype!='h' && Cartype!='S' && Cartype!='s' && Cartype!='U' && Cartype!='u' 
+            && Cartype!='P' && Cartype!='p' && Cartype!='V' && Cartype!='v' && Cartype!='C' && Cartype!='c' 
+            && Cartype!='F' && Cartype!='f' && Cartype!='O' && Cartype!='o'){
+                cout << "Invalid type. Enter again: ";
+                cin >> Cartype;
+            }
+    
+    cout << "Enter the price when bought: ";
+    cin >> price;
+    while (price<=0){
+        cout << "Invalid price. Enter again: ";
+        cin >> price;
+    } 
+
     cout << "Enter the total mileage(km): ";
     cin >> mileage;
     while (mileage<0){
@@ -66,14 +113,7 @@ void basicInfo( int & price , int & year , float & mileage, char & type){
         cin >> mileage;
     }
 
-    cout << "Enter type of car (H=Hatchback S=Sedan U=SUV P=Pickup V=Van C=Coupe F=Sports O=Other): ";
-    cin >> type;
-    while (type!='H' && type!='h' && type!='S' && type!='s' && type!='U' && type!='u' 
-            && type!='P' && type!='p' && type!='V' && type!='v' && type!='C' && type!='c' 
-            && type!='F' && type!='f' && type!='O' && type!='o'){
-                cout << "Invalid type. Enter again: ";
-                cin >> type;
-            }
+    
 }
 
 float inspectionScore(){

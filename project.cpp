@@ -9,9 +9,9 @@ highlight components that require repair or replacement;
 
 
 float inspectionScore(); 
-void scorePerimeter(float &a); // for inspection report , we need value 0<x<10
+void scorePerimeter(float &a); // for inspection report , we need value 0<x<10 
 
-void basicInfo( int & , int & , float &); // price , year bought , mileage
+void basicInfo( int & , int & , float & , char &); // price , year bought , mileage
 
 int checkDemand();
 
@@ -22,15 +22,16 @@ int main(){
 
     int year,price;
     float mileage;
-    basicInfo(price,year,mileage);
+    char type;
+    basicInfo(price,year,mileage,type);
 
-    float score=inspectionScore();
+    /*float score=inspectionScore();
 
     int brokenParts,repairCost;
     bool repairingBool;
     repairing(repairingBool, brokenParts ,  repairCost);
 
-    short int demand=checkDemand(); 
+    short int demand=checkDemand();*/
 
 
 
@@ -39,7 +40,7 @@ int main(){
     return 0;
 }
 
-void basicInfo( int & price , int & year , float & mileage){
+void basicInfo( int & price , int & year , float & mileage, char & type){
     cout << "\n=======================================================\n"
         << "BASIC DETAILS (TO BE FILLED BY THE OWNER)\n"
         << "=======================================================\n\n";
@@ -63,7 +64,17 @@ void basicInfo( int & price , int & year , float & mileage){
     while (mileage<0){
         cout << "Invalid mileage. Enter again: ";
         cin >> mileage;
-    }}
+    }
+
+    cout << "Enter type of car (H=Hatchback S=Sedan U=SUV P=Pickup V=Van C=Coupe F=Sports O=Other): ";
+    cin >> type;
+    while (type!='H' && type!='h' && type!='S' && type!='s' && type!='U' && type!='u' 
+            && type!='P' && type!='p' && type!='V' && type!='v' && type!='C' && type!='c' 
+            && type!='F' && type!='f' && type!='O' && type!='o'){
+                cout << "Invalid type. Enter again: ";
+                cin >> type;
+            }
+}
 
 float inspectionScore(){
     float exterior,interior,engine,transmission,tyres,brakes,suspension; 

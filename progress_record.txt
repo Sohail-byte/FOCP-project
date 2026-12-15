@@ -1,0 +1,13 @@
+Project Title: Car inspection System
+Team:
+1-Sohail Ijaz (587122)
+2-Maherwan
+3-Bilal Atif
+
+
+25% progress update:
+-we have collected data from several car inspection sites and made a formula based on that data to estimate numbers for the data 
+given by the user and the inspection engineer.
+-Main work till now was collecting the data about the cars of different body types and genralizing formulas and creating modules/function to 
+manipulate that data. 
+-For storage, we are currently storing the car details given by the user and the inspection details in a text roughly. 

@@ -4,6 +4,8 @@
 #include<string>
 using namespace std;
 
+// we didnt use demand in the formula therefore prices arent going up when they are supposed to
+
 
 float inspectionScore(); 
 void scorePerimeter(float &a);
@@ -209,7 +211,7 @@ void repairing( bool &needRepairing ,int &brokenParts , int &repairCost){
 
     if (needRepairing){
 
-        cout << "Enter broken parts that need repairing or replacement: ";
+        cout << "Enter the number of broken parts that need repairing or replacement: ";
         while (true){
             cin >> brokenParts ;
             if (brokenParts>0){

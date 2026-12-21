@@ -142,7 +142,7 @@ void basicInfo( int & price , int & year , float & mileage, char & Cartype , str
     cin >> manufacturer;
 
     cout << "Enter Car Model: ";
-    cin >> model;
+    getline(cin >> ws, model);
 
     cout << "Enter engine type (P=Petrol E=Ev H=Hybrid): ";
     cin >> engineType;

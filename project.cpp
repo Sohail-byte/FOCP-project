@@ -10,6 +10,7 @@ highlight components that require repair or replacement;
 
 */
 
+void title();
 
 float inspectionScore(); 
 void scorePerimeter(float &a); // for inspection report , we need value 0<x<10 
@@ -35,6 +36,8 @@ void saveToFile(string manufacturer, string model, int year, char Cartype, int E
 
 int main(){
 
+    title();
+
     int year,price, EngCapacity=0;
     float mileage;
     char Cartype , engineType, transType;
@@ -47,6 +50,7 @@ int main(){
         cout << "\nOnly Hatchback, Sedan and SUV are supported.\n";
         return 0;
     }
+
 
     float score=inspectionScore();
 
@@ -77,21 +81,62 @@ int main(){
     double finalPrice=value-repairCost;
     if (finalPrice<0) finalPrice=0;
 
+    cout << "\n===========================================================\n"
+        << "                 FINAL INSPECTION REPORT\n"
+        << "===========================================================\n\n";
     cout << fixed << setprecision(2);
-    cout << "\nDemand: " << demand << " / 10"
-         << "\nPrice before repairs: " << value
-         << "\nFinal price after repairs: " << finalPrice << endl;
+    cout << "Manufacturer: " << manufacturer << endl;
+    cout << "Model: " << model << endl;
+    cout << "Year: " << year << endl;
+
+    cout << "Body type: ";
+    if (Cartype=='s' || Cartype=='S') cout << "Sedan";
+    else if (Cartype=='h' || Cartype=='H') cout << "Hatchback";
+    else cout << "SUV";
+    cout << endl;
+
+    cout << "Engine type: ";
+    if (engineType=='p' || engineType=='P') cout << "Petrol";
+    else if (engineType=='e' || engineType=='E') cout << "Electric";
+    else cout << "Hybrid";
+    cout << endl;
+
+    cout << "Engine capacity: " << EngCapacity << endl;
+
+    cout << "Transmission: ";
+    if (transType=='a' || transType=='A') cout << "Automatic";
+    else cout << "Manual";
+    cout << endl;
+
+    cout << "Locally produced: " << (local ? "Yes" : "No") << endl;
+    cout << "Still in production: " << (inProduction ? "Yes" : "No") << endl;
+    cout << "Price when bought: " << price << endl;
+    cout << "Mileage (km): " << mileage << endl;
+    cout << "Inspection score: " << score << " / 10" << endl;
+    cout << "Demand: " << demand << " / 10" << endl;
+    cout << "Price before repairs: " << value << endl;
+    cout << "Repair cost: " << repairCost << endl;
+    cout << "FINAL PRICE: " << finalPrice << endl;
+    cout << endl<< endl;
+
+    
 
     saveToFile(manufacturer,model,year,Cartype,EngCapacity,engineType,transType,local,inProduction,price,mileage,score,demand,repairCost,value,finalPrice);
 
     return 0;
 }
 
+void title(){
+    cout << "\n===========================================================\n"
+        << "            USED CAR'S PRICE ESTIMATION MODEL\n\n";
+
+}
+
 void basicInfo( int & price , int & year , float & mileage, char & Cartype , string &  manufacturer , string & model , int & EngCapacity,
                 char &engineType , char & transType , bool & inProduction, bool & local){
-    cout << "\n=======================================================\n"
-        << "BASIC DETAILS (TO BE FILLED BY THE OWNER)\n"
-        << "=======================================================\n\n";
+    cout << "\n===========================================================\n"
+        << "         BASIC DETAILS (TO BE FILLED BY THE OWNER)\n"
+        << "===========================================================\n\n";
 
     cout << "Enter Car Manufacturer: ";
     cin >> manufacturer;
@@ -164,9 +209,9 @@ float inspectionScore(){
     float exterior,interior,engine,transmission,tyres,brakes,suspension; 
 
 
-    cout << "\n=======================================================\n"
-        << "INSPECTION DETAILS (TO BE FILLED BY INSPECTION ENGINEER)\n"
-        <<  "=======================================================\n\n";
+    cout << "\n===========================================================\n"
+        << "  INSPECTION DETAILS (TO BE FILLED BY INSPECTION ENGINEER)\n"
+        <<  "===========================================================\n\n";
 
     cout << "Inspect each part and give it a rationg out of 10.0\n" ;
 
@@ -338,14 +383,30 @@ void saveToFile(string manufacturer, string model, int year, char Cartype, int E
     }
 
     file << fixed << setprecision(2);
-    file << "=============================================\n";
+    file << "=================================================\n";
     file << "Manufacturer: " << manufacturer << endl;
     file << "Model: " << model << endl;
     file << "Year: " << year << endl;
-    file << "Body type: " << Cartype << endl;
-    file << "Engine type: " << engineType << endl;
+
+    file << "Body type: ";
+    if (Cartype=='s' || Cartype=='S') file << "Sedan";
+    else if (Cartype=='h' || Cartype=='H') file << "Hatchback";
+    else file << "SUV";
+    file << endl;
+
+    file << "Engine type: ";
+    if (engineType=='p' || engineType=='P') file << "Petrol";
+    else if (engineType=='e' || engineType=='E') file << "Electric";
+    else file << "Hybrid";
+    file << endl;
+
     file << "Engine capacity: " << EngCapacity << endl;
-    file << "Transmission: " << transType << endl;
+
+    file << "Transmission: ";
+    if (transType=='a' || transType=='A') file << "Automatic";
+    else file << "Manual";
+    file << endl;
+
     file << "Locally produced: " << (local ? "Yes" : "No") << endl;
     file << "Still in production: " << (inProduction ? "Yes" : "No") << endl;
     file << "Price when bought: " << price << endl;

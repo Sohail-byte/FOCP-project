@@ -11,3 +11,39 @@ given by the user and the inspection engineer.
 -Main work till now was collecting the data about the cars of different body types and genralizing formulas and creating modules/function to 
 manipulate that data. 
 -For storage, we are currently storing the car details given by the user and the inspection details in a text roughly. 
+
+
+TEST CASE:
+=======================================================
+BASIC DETAILS (TO BE FILLED BY THE OWNER)
+=======================================================
+
+Enter Car Manufacturer: Toyota
+Enter Car Model: yaris
+Enter engine type (P=Petrol E=Ev H=Hybrid): p
+Enter engine capacity: 1300
+Enter tansmission type (A=Automatic M=Manual): a
+Is the car still in production(1/0): 1
+Is the car locally produced(1/0): 1
+Enter the manufacturing year: 2022
+Enter type of car (H=Hatchback S=Sedan U=SUV P=Pickup V=Van C=Coupe F=Sports O=Other): S
+Enter the price when bought: 5300000
+Enter the total mileage(km): 10000
+
+=======================================================
+INSPECTION DETAILS (TO BE FILLED BY INSPECTION ENGINEER)
+=======================================================
+
+Inspect each part and give it a rationg out of 10.0
+Exterior: 8
+Interior: 8
+Engine: 8
+Transmission: 8
+Tyres: 8
+Brakes:8
+Suspension: 7
+Does any part need repairing or replacement(Y/N): n
+
+Demand: 7.81 / 10
+Price before repairs: 5451712.50
+Final price after repairs: 5451712.50

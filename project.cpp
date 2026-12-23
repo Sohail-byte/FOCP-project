@@ -18,17 +18,14 @@ void basicInfo( int & , int & , float & , char &, string & , string & , int & , 
 
 void repairing( bool &needRepairing ,int &brokenParts , int &repairCost);
 
-// demand out of 10 (one function for each body type)
 double hatchbackDemand(int year, int engCapacity, char engineType, char transType, bool local, float score);
 double sedanDemand(int engCapacity, char engineType, char transType, float score);
 double suvDemand(int engCapacity, char engineType, bool local);
 
-// price before repairs (one function for each body type)
 double hatchbackValue(int price, int year, float mileage, float score, bool local, double demand);
-double sedanValue(int price, int year, float mileage, float score, double demand);
-double suvValue(int price, int year, float mileage, bool local, double demand);
+double sedanValue(int price, int year, float mileage, float score, bool local, double demand);
+double suvValue(int price, int year, float mileage, float score, bool local, double demand);
 
-// writes the car details and the final price in a text file
 void saveToFile(string manufacturer, string model, int year, char Cartype, int EngCapacity, char engineType, char transType,
                 bool local, bool inProduction, int price, float mileage, float score, double demand, int repairCost, double value, double finalPrice);
 
@@ -42,7 +39,6 @@ int main(){
     string model , manufacturer; 
     basicInfo(price,year,mileage,Cartype, manufacturer, model,EngCapacity ,engineType, transType ,inProduction,local);
 
-    // only hatchback, sedan and SUV are supported
     if (Cartype!='H' && Cartype!='h' && Cartype!='S' && Cartype!='s' && Cartype!='U' && Cartype!='u'){
         cout << "\nOnly Hatchback, Sedan and SUV are supported.\n";
         return 0;
@@ -66,13 +62,12 @@ int main(){
     if (demand>10) demand=10;
     if (demand<1) demand=1;
 
-    // the price also depends on the demand (higher demand = higher price)
     if (Cartype=='H' || Cartype=='h')
         value=hatchbackValue(price,year,mileage,score,local,demand);
     else if (Cartype=='S' || Cartype=='s')
-        value=sedanValue(price,year,mileage,score,demand);
+        value=sedanValue(price,year,mileage,score,local,demand);
     else
-        value=suvValue(price,year,mileage,local,demand);
+        value=suvValue(price,year,mileage,score,local,demand);
 
     double finalPrice=value-repairCost;
     if (finalPrice<0) finalPrice=0;
@@ -244,18 +239,16 @@ void repairing( bool &needRepairing ,int &brokenParts , int &repairCost){
 
 }
 
-// ---------- demand (numbers fitted on the excel dataset) ----------
-
 double hatchbackDemand(int year, int engCapacity, char engineType, char transType, bool local, float score){
     double litres=engCapacity/1000.0;
-    if (engCapacity<=0) litres=0.9;         // EV has no engine capacity
+    if (engCapacity<=0) litres=0.9;
     double age=2026-year;
     if (age<0) age=0;
 
     double d=10.74-2.3*litres-0.3*age+0.1*(score-8.5);
     if (transType=='A' || transType=='a') d=d+0.5;
     if (!local) d=d-0.65;
-    if (engineType!='P' && engineType!='p') d=d-0.5;     // hybrid or EV
+    if (engineType!='P' && engineType!='p') d=d-0.5;
     return d;
 }
 
@@ -265,7 +258,7 @@ double sedanDemand(int engCapacity, char engineType, char transType, float score
 
     double d=6.0+1.25*litres+0.35*(score-8.5);
     if (transType=='A' || transType=='a') d=d+0.4;
-    if (engineType!='P' && engineType!='p') d=d-2.35;    // hybrid or EV
+    if (engineType!='P' && engineType!='p') d=d-2.35;
     return d;
 }
 
@@ -275,15 +268,9 @@ double suvDemand(int engCapacity, char engineType, bool local){
 
     double d=6.7+0.75*litres;
     if (!local) d=d-1.2;
-    if (engineType!='P' && engineType!='p') d=d-0.9;     // hybrid or EV
+    if (engineType!='P' && engineType!='p') d=d-0.9;
     return d;
 }
-
-// ---------- price ----------
-// price = bought price x ratio
-// ratio = base + growth x age (max 4 years) - mileage penalty per 10000 km + score bonus x (score-8.5) + demand bonus x (demand-8) (+ import bonus)
-// demand bonus = 0.03 : every demand point above 8 adds 3% to the price, every point below 8 takes 3% off
-// after 4 years the car loses 4% of its value every extra year
 
 double hatchbackValue(int price, int year, float mileage, float score, bool local, double demand){
     double age=2026-year;
@@ -299,20 +286,23 @@ double hatchbackValue(int price, int year, float mileage, float score, bool loca
     return price*ratio;
 }
 
-double sedanValue(int price, int year, float mileage, float score, double demand){
+double sedanValue(int price, int year, float mileage, float score, bool local, double demand){
     double age=2026-year;
     if (age<0) age=0;
 
-    double ratio;
-    if (age>4) ratio=0.856+0.056*4-0.04*(age-4);
-    else ratio=0.856+0.056*age;
+    double growth=0.056*demand/8;
 
-    ratio=ratio-0.005*(mileage/10000)+0.077*(score-8.5)+0.03*(demand-8);
+    double ratio;
+    if (age>4) ratio=0.856+growth*4-0.04*(age-4);
+    else ratio=0.856+growth*age;
+
+    ratio=ratio-0.005*(mileage/10000)+0.077*(score-8.5);
+    if (!local) ratio=ratio+0.03;
     if (ratio<0.2) ratio=0.2;
     return price*ratio;
 }
 
-double suvValue(int price, int year, float mileage, bool local, double demand){
+double suvValue(int price, int year, float mileage, float score, bool local, double demand){
     double age=2026-year;
     if (age<0) age=0;
 
@@ -320,18 +310,16 @@ double suvValue(int price, int year, float mileage, bool local, double demand){
     if (age>4) ratio=0.942+0.075*4-0.04*(age-4);
     else ratio=0.942+0.075*age;
 
-    ratio=ratio-0.049*(mileage/10000)+0.03*(demand-8);
+    ratio=ratio-0.049*(mileage/10000)+0.03*(score-8.5)+0.03*(demand-8);
     if (!local) ratio=ratio+0.02;
     if (ratio<0.2) ratio=0.2;
     return price*ratio;
 }
 
-// ---------- text file ----------
-
 void saveToFile(string manufacturer, string model, int year, char Cartype, int EngCapacity, char engineType, char transType,
                 bool local, bool inProduction, int price, float mileage, float score, double demand, int repairCost, double value, double finalPrice){
 
-    ofstream file("car_report.txt", ios::app);     // app = every car is added at the end of the file
+    ofstream file("car_report.txt", ios::app);
     if (!file){
         cout << "Could not open car_report.txt\n";
         return;

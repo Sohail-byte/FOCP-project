@@ -1,0 +1,409 @@
+#include<iostream>
+#include<fstream>
+#include<iomanip>
+#include<string>
+using namespace std;
+void title();
+
+float inspectionScore(); 
+void scorePerimeter(float &a); // for inspection report , we need value 0<x<10 
+
+void basicInfo( int & , int & , float & , char &, string & , string & , int & , char & ,char & , bool & , bool  & ); // price , year bought , mileage , type , manufacturer, model , engine capacity , tarnsmission type , engine type
+
+void repairing( bool &needRepairing ,int &brokenParts , int &repairCost);
+
+double hatchbackDemand(int year, int engCapacity, char engineType, char transType, bool local, float score);
+double sedanDemand(int engCapacity, char engineType, char transType, float score);
+double suvDemand(int engCapacity, char engineType, bool local);
+
+double hatchbackValue(int price, int year, float mileage, float score, bool local, double demand);
+double sedanValue(int price, int year, float mileage, float score, bool local, double demand);
+double suvValue(int price, int year, float mileage, float score, bool local, double demand);
+
+void saveToFile(string manufacturer, string model, int year, char Cartype, int EngCapacity, char engineType, char transType,
+                bool local, bool inProduction, int price, float mileage, float score, double demand, int repairCost, double value, double finalPrice);
+
+
+int main(){
+
+    title();
+
+    int year,price, EngCapacity=0;
+    float mileage;
+    char Cartype , engineType, transType;
+    bool inProduction,local;
+    string model , manufacturer; 
+    basicInfo(price,year,mileage,Cartype, manufacturer, model,EngCapacity ,engineType, transType ,inProduction,local);
+
+    if (Cartype!='H' && Cartype!='h' && Cartype!='S' && Cartype!='s' && Cartype!='U' && Cartype!='u'){
+        cout << "\nOnly Hatchback, Sedan and SUV are supported.\n";
+        return 0;
+    }
+
+
+    float score=inspectionScore();
+
+    int brokenParts,repairCost;
+    bool repairingBool;
+    repairing(repairingBool, brokenParts ,  repairCost);
+
+    double demand, value;
+    if (Cartype=='H' || Cartype=='h')
+        demand=hatchbackDemand(year,EngCapacity,engineType,transType,local,score);
+    else if (Cartype=='S' || Cartype=='s')
+        demand=sedanDemand(EngCapacity,engineType,transType,score);
+    else
+        demand=suvDemand(EngCapacity,engineType,local);
+
+    if (!inProduction) demand=demand-0.5;
+    if (demand>10) demand=10;
+    if (demand<1) demand=1;
+
+    if (Cartype=='H' || Cartype=='h')
+        value=hatchbackValue(price,year,mileage,score,local,demand);
+    else if (Cartype=='S' || Cartype=='s')
+        value=sedanValue(price,year,mileage,score,local,demand);
+    else
+        value=suvValue(price,year,mileage,score,local,demand);
+
+    double finalPrice=value-repairCost;
+    if (finalPrice<0) finalPrice=0;
+
+    cout << "\n===========================================================\n"
+        << "                 FINAL INSPECTION REPORT\n"
+        << "===========================================================\n\n";
+    cout << fixed << setprecision(2);
+    cout << "Manufacturer: " << manufacturer << endl;
+    cout << "Model: " << model << endl;
+    cout << "Year: " << year << endl;
+
+    cout << "Body type: ";
+    if (Cartype=='s' || Cartype=='S') cout << "Sedan";
+    else if (Cartype=='h' || Cartype=='H') cout << "Hatchback";
+    else cout << "SUV";
+    cout << endl;
+
+    cout << "Engine type: ";
+    if (engineType=='p' || engineType=='P') cout << "Petrol";
+    else if (engineType=='e' || engineType=='E') cout << "Electric";
+    else cout << "Hybrid";
+    cout << endl;
+
+    cout << "Engine capacity: " << EngCapacity << endl;
+
+    cout << "Transmission: ";
+    if (transType=='a' || transType=='A') cout << "Automatic";
+    else cout << "Manual";
+    cout << endl;
+
+    cout << "Locally produced: " << (local ? "Yes" : "No") << endl;
+    cout << "Still in production: " << (inProduction ? "Yes" : "No") << endl;
+    cout << "Price when bought: " << price << endl;
+    cout << "Mileage (km): " << mileage << endl;
+    cout << "Inspection score: " << score << " / 10" << endl;
+    cout << "Demand: " << demand << " / 10" << endl;
+    cout << "Price before repairs: " << value << endl;
+    cout << "Repair cost: " << repairCost << endl;
+    cout << "FINAL PRICE: " << finalPrice << endl;
+    cout << endl<< endl;
+
+    
+
+    saveToFile(manufacturer,model,year,Cartype,EngCapacity,engineType,transType,local,inProduction,price,mileage,score,demand,repairCost,value,finalPrice);
+
+    return 0;
+}
+
+void title(){
+    cout << "\n===========================================================\n"
+        << "            USED CAR'S PRICE ESTIMATION MODEL\n\n";
+
+}
+
+// taking basic input in this function
+void basicInfo( int & price , int & year , float & mileage, char & Cartype , string &  manufacturer , string & model , int & EngCapacity,
+                char &engineType , char & transType , bool & inProduction, bool & local){
+    cout << "\n===========================================================\n"
+        << "         BASIC DETAILS (TO BE FILLED BY THE OWNER)\n"
+        << "===========================================================\n\n";
+
+    cout << "Enter Car Manufacturer: ";
+    cin >> manufacturer;
+
+    cout << "Enter Car Model: ";
+    getline(cin >> ws, model);
+
+    cout << "Enter engine type (P=Petrol E=Ev H=Hybrid): ";
+    cin >> engineType;
+    while (engineType!='P' && engineType!='p' && engineType!='E' && engineType!='e' && engineType!='H' && engineType!='h' ){
+        cout << "Invalid type. Enter again: ";
+        cin >> engineType;
+    }
+
+    if (engineType!='E' && engineType!='e'){
+        cout << "Enter engine capacity: ";
+    cin >> EngCapacity;
+    while (EngCapacity<=0){
+        cout << "Invalid capacity. Enter again: ";
+        cin >> EngCapacity;
+    }}
+
+    cout << "Enter tansmission type (A=Automatic M=Manual): ";
+    cin >> transType;
+    while(transType!='A' && transType!='a' && transType!='M' && transType!='m'){
+        cout << "Invalid type. Enter again: ";
+        cin >> transType;
+    }
+
+    cout << "Is the car still in production(1/0): ";
+    cin >> inProduction;
+
+    cout << "Is the car locally produced(1/0): ";
+    cin >> local;
+
+    cout << "Enter the manufacturing year: ";
+    cin >> year;
+    while (year<1800 || year >2026 ){
+        cout << "Invalid year. Enter again: ";
+        cin >> year;
+    }
+
+    cout << "Enter type of car (H=Hatchback S=Sedan U=SUV): ";
+    cin >> Cartype;
+    while (Cartype!='H' && Cartype!='h' && Cartype!='S' && Cartype!='s' && Cartype!='U' && Cartype!='u'){
+                cout << "Invalid type. Enter again: ";
+                cin >> Cartype;
+            }
+    
+    cout << "Enter the price when bought: ";
+    cin >> price;
+    while (price<=0){
+        cout << "Invalid price. Enter again: ";
+        cin >> price;
+    } 
+
+    cout << "Enter the total mileage(km): ";
+    cin >> mileage;
+    while (mileage<0){
+        cout << "Invalid mileage. Enter again: ";
+        cin >> mileage;
+    }
+
+    
+}
+
+float inspectionScore(){
+    float exterior,interior,engine,transmission,tyres,brakes,suspension; 
+
+
+    cout << "\n===========================================================\n"
+        << "  INSPECTION DETAILS (TO BE FILLED BY INSPECTION ENGINEER)\n"
+        <<  "===========================================================\n\n";
+
+    cout << "Inspect each part and give it a rationg out of 10.0\n" ;
+
+    cout << "Exterior: " ;
+    scorePerimeter(exterior);
+    cout << "Interior: ";
+    scorePerimeter(interior);
+    cout << "Engine: ";
+    scorePerimeter(engine);
+    cout << "Transmission: ";
+    scorePerimeter(transmission);
+    cout << "Tyres: ";
+    scorePerimeter(tyres);
+    cout << "Brakes:";
+    scorePerimeter(brakes);
+    cout << "Suspension: ";
+    scorePerimeter(suspension);
+
+    float finalRating = (exterior+interior+2*engine+transmission+tyres+brakes+suspension)/8.0;  
+    // given twice the importance to the engine
+    //because repairing an engine requires more cost
+    return finalRating;
+}
+
+//here we take the score withing a limit(validation basically)
+void scorePerimeter(float &a){
+    while (true){
+        cin >> a;
+        if ( a>=0 && a<=10){
+            break;
+        }
+        else {
+            cout << "Invalid rating. Enter rating between 0 and 10: ";
+        }
+    }
+}
+
+//same for this input
+void repairing( bool &needRepairing ,int &brokenParts , int &repairCost){
+
+    char repairChar;
+    brokenParts=0;
+    repairCost=0;
+
+    cout << "Does any part need repairing or replacement(Y/N): ";
+    while (true){
+    cin >> repairChar;
+    if (repairChar=='Y' || repairChar=='N' || repairChar=='y' || repairChar=='n'){
+        break;}
+    else {
+        cout << "Invalid option. Enter again: ";
+    }}
+
+    needRepairing=(repairChar=='y'||repairChar=='Y')?true:false;
+
+    if (needRepairing){
+
+        cout << "Enter broken parts that need repairing or replacement: ";
+        while (true){
+            cin >> brokenParts ;
+            if (brokenParts>0){
+                break;}
+            else {
+                cout << "Invalid number of parts. Enter again: ";
+            }}
+        
+        
+        cout << "Enter total repair cost: ";
+        while (true){
+            cin >> repairCost;
+            if (repairCost>0){
+                break;}
+            else {
+                cout << "Invalid cost. Enter again: ";
+            }}
+    }
+    
+
+
+}
+
+//formulas implemented with the data collected in the excel datasheet
+double hatchbackDemand(int year, int engCapacity, char engineType, char transType, bool local, float score){
+    double litres=engCapacity/1000.0;
+    if (engCapacity<=0) litres=0.9;
+    double age=2026-year;
+    if (age<0) age=0;
+
+    double d=10.74-2.3*litres-0.3*age+0.1*(score-8.5);
+    if (transType=='A' || transType=='a') d=d+0.5;
+    if (!local) d=d-0.65;
+    if (engineType!='P' && engineType!='p') d=d-0.5;
+    return d;
+}
+
+double sedanDemand(int engCapacity, char engineType, char transType, float score){
+    double litres=engCapacity/1000.0;
+    if (engCapacity<=0) litres=1.5;
+
+    double d=6.0+1.25*litres+0.35*(score-8.5);
+    if (transType=='A' || transType=='a') d=d+0.4;
+    if (engineType!='P' && engineType!='p') d=d-2.35;
+    return d;
+}
+
+double suvDemand(int engCapacity, char engineType, bool local){
+    double litres=engCapacity/1000.0;
+    if (engCapacity<=0) litres=2.0;
+
+    double d=6.7+0.75*litres;
+    if (!local) d=d-1.2;
+    if (engineType!='P' && engineType!='p') d=d-0.9;
+    return d;
+}
+
+double hatchbackValue(int price, int year, float mileage, float score, bool local, double demand){
+    double age=2026-year;
+    if (age<0) age=0;
+
+    double ratio;
+    if (age>4) ratio=0.936+0.091*4-0.04*(age-4);
+    else ratio=0.936+0.091*age;
+
+    ratio=ratio-0.008*(mileage/10000)+0.008*(score-8.5)+0.03*(demand-8);
+    if (!local) ratio=ratio+0.024;
+    if (ratio<0.2) ratio=0.2;
+    return price*ratio;
+}
+
+double sedanValue(int price, int year, float mileage, float score, bool local, double demand){
+    double age=2026-year;
+    if (age<0) age=0;
+
+    double growth=0.056*demand/8;
+
+    double ratio;
+    if (age>4) ratio=0.856+growth*4-0.04*(age-4);
+    else ratio=0.856+growth*age;
+
+    ratio=ratio-0.005*(mileage/10000)+0.077*(score-8.5);
+    if (!local) ratio=ratio+0.03;
+    if (ratio<0.2) ratio=0.2;
+    return price*ratio;
+}
+
+double suvValue(int price, int year, float mileage, float score, bool local, double demand){
+    double age=2026-year;
+    if (age<0) age=0;
+
+    double ratio;
+    if (age>4) ratio=0.942+0.075*4-0.04*(age-4);
+    else ratio=0.942+0.075*age;
+
+    ratio=ratio-0.049*(mileage/10000)+0.03*(score-8.5)+0.03*(demand-8);
+    if (!local) ratio=ratio+0.02;
+    if (ratio<0.2) ratio=0.2;
+    return price*ratio;
+}
+
+//saving the calculation reports and calculated prices in the Text File
+void saveToFile(string manufacturer, string model, int year, char Cartype, int EngCapacity, char engineType, char transType,
+                bool local, bool inProduction, int price, float mileage, float score, double demand, int repairCost, double value, double finalPrice){
+
+    ofstream file("car_report.txt", ios::app);
+    if (!file){
+        cout << "Could not open car_report.txt\n";
+        return;
+    }
+
+    file << fixed << setprecision(2);
+    file << "=================================================\n";
+    file << "Manufacturer: " << manufacturer << endl;
+    file << "Model: " << model << endl;
+    file << "Year: " << year << endl;
+
+    file << "Body type: ";
+    if (Cartype=='s' || Cartype=='S') file << "Sedan";
+    else if (Cartype=='h' || Cartype=='H') file << "Hatchback";
+    else file << "SUV";
+    file << endl;
+
+    file << "Engine type: ";
+    if (engineType=='p' || engineType=='P') file << "Petrol";
+    else if (engineType=='e' || engineType=='E') file << "Electric";
+    else file << "Hybrid";
+    file << endl;
+
+    file << "Engine capacity: " << EngCapacity << endl;
+
+    file << "Transmission: ";
+    if (transType=='a' || transType=='A') file << "Automatic";
+    else file << "Manual";
+    file << endl;
+
+    file << "Locally produced: " << (local ? "Yes" : "No") << endl;
+    file << "Still in production: " << (inProduction ? "Yes" : "No") << endl;
+    file << "Price when bought: " << price << endl;
+    file << "Mileage (km): " << mileage << endl;
+    file << "Inspection score: " << score << " / 10" << endl;
+    file << "Demand: " << demand << " / 10" << endl;
+    file << "Price before repairs: " << value << endl;
+    file << "Repair cost: " << repairCost << endl;
+    file << "FINAL PRICE: " << finalPrice << endl;
+    file << endl;
+
+    file.close();
+    cout << "Details saved in car_report.txt\n";
+}

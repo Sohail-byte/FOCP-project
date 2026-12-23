@@ -3,13 +3,6 @@
 #include<iomanip>
 #include<string>
 using namespace std;
-
-/*
-identify the weakest-performing components of the vehicle; 
-highlight components that require repair or replacement;
-
-*/
-
 void title();
 
 float inspectionScore(); 
@@ -127,6 +120,7 @@ void title(){
 
 }
 
+// taking basic input in this function
 void basicInfo( int & price , int & year , float & mileage, char & Cartype , string &  manufacturer , string & model , int & EngCapacity,
                 char &engineType , char & transType , bool & inProduction, bool & local){
     cout << "\n===========================================================\n"
@@ -174,11 +168,9 @@ void basicInfo( int & price , int & year , float & mileage, char & Cartype , str
         cin >> year;
     }
 
-    cout << "Enter type of car (H=Hatchback S=Sedan U=SUV P=Pickup V=Van C=Coupe F=Sports O=Other): ";
+    cout << "Enter type of car (H=Hatchback S=Sedan U=SUV): ";
     cin >> Cartype;
-    while (Cartype!='H' && Cartype!='h' && Cartype!='S' && Cartype!='s' && Cartype!='U' && Cartype!='u' 
-            && Cartype!='P' && Cartype!='p' && Cartype!='V' && Cartype!='v' && Cartype!='C' && Cartype!='c' 
-            && Cartype!='F' && Cartype!='f' && Cartype!='O' && Cartype!='o'){
+    while (Cartype!='H' && Cartype!='h' && Cartype!='S' && Cartype!='s' && Cartype!='U' && Cartype!='u'){
                 cout << "Invalid type. Enter again: ";
                 cin >> Cartype;
             }
@@ -225,10 +217,13 @@ float inspectionScore(){
     cout << "Suspension: ";
     scorePerimeter(suspension);
 
-    float finalRating = (exterior+interior+2*engine+transmission+tyres+brakes+suspension)/8.0;  // given twice the importance to the engine
-
+    float finalRating = (exterior+interior+2*engine+transmission+tyres+brakes+suspension)/8.0;  
+    // given twice the importance to the engine
+    //because repairing an engine requires more cost
     return finalRating;
 }
+
+//here we take the score withing a limit(validation basically)
 void scorePerimeter(float &a){
     while (true){
         cin >> a;
@@ -241,6 +236,7 @@ void scorePerimeter(float &a){
     }
 }
 
+//same for this input
 void repairing( bool &needRepairing ,int &brokenParts , int &repairCost){
 
     char repairChar;
@@ -284,6 +280,7 @@ void repairing( bool &needRepairing ,int &brokenParts , int &repairCost){
 
 }
 
+//formulas implemented with the data collected in the excel datasheet
 double hatchbackDemand(int year, int engCapacity, char engineType, char transType, bool local, float score){
     double litres=engCapacity/1000.0;
     if (engCapacity<=0) litres=0.9;
@@ -361,6 +358,7 @@ double suvValue(int price, int year, float mileage, float score, bool local, dou
     return price*ratio;
 }
 
+//saving the calculation reports and calculated prices in the Text File
 void saveToFile(string manufacturer, string model, int year, char Cartype, int EngCapacity, char engineType, char transType,
                 bool local, bool inProduction, int price, float mileage, float score, double demand, int repairCost, double value, double finalPrice){
 
